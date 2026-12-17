@@ -1,0 +1,17 @@
+# Roblox place files (Studio에서 저장한 파일은 Git에 올리지 않는다)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Rojo / 도구
+sourcemap.json
+/build
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+
+# 프로젝트 폴더에 넣은 Rojo 실행 파일
+rojo.exe
