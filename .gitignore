@@ -15,3 +15,6 @@ Thumbs.db
 
 # 프로젝트 폴더에 넣은 Rojo 실행 파일
 rojo.exe
+
+# Python
+__pycache__/

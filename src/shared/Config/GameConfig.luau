@@ -1,21 +1,53 @@
--- 게임 전체 설정. 숫자는 전부 테스트용 [제안] 값이다.
+-- 게임 전체 설정. 모든 수치는 [테스트 가정]이며 여기서 바꾼다.
 return {
-	Version = "Prototype 0.1",
+	Version = "Prototype 1",
+	Title = "🐒 원숭이 훔치기!",
 
-	Inventory = {
-		MaxWood = 50,
+	-- 서버 정원 [확정 8명]. Studio 게임 설정의 Max Players도 같은 값으로 맞춘다.
+	MaxPlayers = 8,
+	-- 기지 소켓 수. 12명 확장 구조 [확정]. 정원보다 크거나 같아야 한다.
+	BaseSockets = 12,
+
+	-- 맵 (스터드)
+	PlazaRadius = 50,
+	RingRadius = 170, -- 기지 중심이 놓이는 원
+	HubRadius = 250, -- 이 반경 안은 "기지 구역" (속도 통일)
+	GroundSize = 1500,
+
+	-- 이동속도 [확정]
+	HubWalkSpeed = 28, -- 개인 기지, 타인 기지, 공용 통로
+	StolenCarryWalkSpeed = 22.4, -- 남의 원숭이를 운반 중일 때 어느 구역이든
+
+	-- 무료 기지 귀환 [확정: 쿨다운 90초, 준비 2초는 테스트]
+	Recall = {
+		Cooldown = 90,
+		ChannelSeconds = 2,
+		CancelOnMove = false, -- true면 준비 중 4스터드 이상 움직이면 취소
 	},
 
-	Storage = {
-		TransferAmount = 5, -- 상자에 한 번에 넣고 빼는 양
-		ChestMax = 100,
-		StashMax = 999, -- 원숭이 요새 보관함
+	-- 기절 (수호자에게 잡혔을 때)
+	StunSeconds = 2,
+
+	-- 약탈 (프로토타입 2에서 사용. 설정만 미리 둔다)
+	Raid = {
+		Enabled = false,
+		StealHoldSeconds = 3,
+		VictimShieldSeconds = 300, -- 약탈 성공 후 피해 기지 보호
+		SameAttackerCooldown = 900, -- 같은 공격자 → 같은 피해자 재약탈 제한
+		BeginnerProtectSeconds = 1800, -- 최초 누적 플레이 30분
+		RebirthGapLimitEnabled = false, -- [확정] 초기 비활성
+		RebirthGapLimit = 10,
 	},
 
-	Loot = {
-		Lifetime = 120, -- 원숭이가 떨어뜨린 나무를 아무도 안 주우면 이 시간 뒤 요새로 돌아간다
+	-- 저장
+	Save = {
+		DataStoreName = "SAM_Profile_v1",
+		AutoSaveSeconds = 60,
+		LockTimeoutSeconds = 90, -- 다른 서버의 잠금이 이보다 오래되면 무시
+		LoadRetries = 3,
 	},
 
-	-- 0.1에서는 사용하지 않는다 (0.4 생존 시스템에서 사용)
-	DayLengthSeconds = 240,
+	Debug = {
+		ShowGuardianState = true,
+	},
 }
