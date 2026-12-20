@@ -1,0 +1,27 @@
+{
+  "name": "worldtree-techtest",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "WTShared": {
+        "$path": "techtest/src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "WTServer": {
+        "$path": "techtest/src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "WTClient": {
+          "$path": "techtest/src/client"
+        }
+      }
+    }
+  }
+}
