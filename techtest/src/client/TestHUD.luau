@@ -1,5 +1,6 @@
 -- 기술 시험 HUD
---  - 휴대폰 버튼: 🧗 오르기(누르고 있기) / ⬇ 내려가기(누르고 있기) / 🍌 / ✋ 놓기 (점프 버튼 왼쪽·위에 배치)
+--  - 오르기는 버튼 없이: 기둥·덩굴 앞에서 앞으로 밀면 붙고, 앞으로 = 위 / 뒤로 = 아래, 손 떼면 매달림
+--  - 휴대폰 버튼: ⬇ 내려가기(발판에서 기둥·덩굴로 내려갈 때, 누르고 있기) / 🍌 / ✋ 놓기
 --  - 원숭이 상태: 초록 안정 / 노랑 불안 / 빨강 위험, 발버둥 막대, 그물 구조 남은 횟수
 --  - 떨어지는 중 경고 + 가까운 덩굴·잎 그물 강조
 --  - 디버그 패널: 등반 속도 비교(9/20/35/50/65), 순간이동, 튜토리얼 초기화
@@ -269,10 +270,7 @@ function TestHUD.init()
 	fallWarn.Visible = false
 
 	-- 휴대폰 버튼 (점프 버튼 왼쪽·위)
-	local climbBtn = holdButton("🧗", 104, UDim2.new(1, -175, 1, -24), Color3.fromRGB(70, 160, 70), function(on)
-		ClimbController.setHold("up", on)
-	end)
-	local downBtn = holdButton("⬇", 84, UDim2.new(1, -292, 1, -24), Color3.fromRGB(60, 120, 190), function(on)
+	local downBtn = holdButton("⬇", 84, UDim2.new(1, -175, 1, -24), Color3.fromRGB(60, 120, 190), function(on)
 		ClimbController.setHold("down", on)
 	end)
 	local bananaBtn = holdButton("🍌", 72, UDim2.new(1, -190, 1, -142), Color3.fromRGB(210, 180, 40), function(on)
@@ -285,7 +283,6 @@ function TestHUD.init()
 			ClimbController.letGo()
 		end
 	end)
-	label(climbBtn, UDim2.new(1, 0, 0.28, 0), UDim2.fromScale(0, 0.95), "오르기")
 	label(downBtn, UDim2.new(1, 0, 0.3, 0), UDim2.fromScale(0, 0.95), "내려가기")
 	label(letGoBtn, UDim2.new(1, 0, 0.3, 0), UDim2.fromScale(0, 0.95), "놓기")
 
@@ -373,15 +370,15 @@ function TestHUD.init()
 
 		-- 상황 안내
 		if st.mode == "trunk" then
-			hint.Text = "🧗 누르고 있으면 오르기 · 손 떼면 매달려 멈춤 · ⬇ 내려가기 · 좌우 이동 · 점프/✋ = 놓기"
+			hint.Text = "앞으로 = 오르기 · 뒤로 = 내려가기 · 좌우 이동 · 손 떼면 매달려 멈춤 · 점프/✋ = 놓기"
 		elseif st.mode == "vine" then
-			hint.Text = "덩굴: 🧗 위 / ⬇ 아래 · 손 떼면 멈춤 · 점프/✋ = 놓기"
+			hint.Text = "덩굴: 앞으로 = 위 / 뒤로 = 아래 · 손 떼면 멈춤 · 점프/✋ = 놓기"
 		elseif st.mode == "slide" then
 			hint.Text = "🛝 미끄럼틀로 탈출 중"
 		elseif st.nearVine then
-			hint.Text = "덩굴 근처: 🧗 또는 ⬇ 를 눌러 잡기"
+			hint.Text = "덩굴 근처: 덩굴 쪽으로 밀면 잡기 (발판 위에선 ⬇)"
 		elseif st.nearTrunk then
-			hint.Text = "기둥 근처: 🧗 를 누르거나 기둥 쪽으로 밀면 붙음 (발판 위에선 ⬇ 로 기둥 타고 내려가기)"
+			hint.Text = "기둥 쪽으로 밀면 붙어서 오른다 (발판 위에선 ⬇ 로 기둥 타고 내려가기)"
 		elseif st.nearSlide then
 			hint.Text = "가지 끝으로 가면 미끄럼틀 탑승"
 		elseif carrying then
@@ -445,8 +442,8 @@ function TestHUD.init()
 
 	-- 첫 접속 안내
 	task.delay(2, function()
-		toast("세계수 기술 시험: 기둥에 붙어 🧗 를 누르고 있으면 오른다. 1층 원숭이를 데려와 미끄럼틀·덩굴로 탈출!", "info")
-		toast(("덩굴 %d개 · 미끄럼틀 %d개 · 잎 그물 %d개 · 키보드: R=오르기 F=내려가기 Space=놓기"):format(#Geometry.Vines, #Geometry.Slides, #Geometry.Nets), "info")
+		toast("세계수 기술 시험: 기둥 앞에서 앞으로 밀면 오른다. 1층 원숭이를 데려와 미끄럼틀·덩굴로 탈출!", "info")
+		toast(("덩굴 %d개 · 미끄럼틀 %d개 · 잎 그물 %d개 · 키보드: W=오르기 S=내려가기 F=발판에서 내려가기 Space=놓기"):format(#Geometry.Vines, #Geometry.Slides, #Geometry.Nets), "info")
 	end)
 end
 

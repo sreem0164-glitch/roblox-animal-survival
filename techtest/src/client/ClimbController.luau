@@ -67,6 +67,7 @@ local slideIndex, slideS = 0, 0
 local slideCooldown = 0
 local grabCooldown = 0
 local pushTime = 0
+local vinePush = 0
 local inAir, airMaxY = false, 0
 local lastVertical = 0
 
@@ -342,6 +343,7 @@ local function tryGrab(dt: number, vert: number)
 	end
 
 	-- 덩굴
+	local anyVine = false
 	for i, v in Geometry.Vines do
 		local d = (flat(pos) - flat(v.bottom)).Magnitude
 		local inRange = pos.Y >= v.bottom.Y - 1 and pos.Y <= v.top.Y + 6
@@ -358,11 +360,24 @@ local function tryGrab(dt: number, vert: number)
 			end
 		elseif d <= C.VineGrabDistance then
 			st.nearVine = true
-			if math.abs(vert) > 0.5 or (falling and d <= C.VineAutoGrabWhileFalling) then
+			anyVine = true
+			-- 덩굴 쪽으로 밀면 잡는다 (오르기 버튼 없음). 떨어지다 스치면 자동으로 잡는다.
+			local to = flat(v.bottom) - flat(pos)
+			local md = humanoid.MoveDirection
+			local pushing = md.Magnitude > 0.5 and (to.Magnitude < 0.5 or md.Unit:Dot(to.Unit) > 0.5)
+			if pushing then
+				vinePush += dt
+			end
+			if (pushing and vinePush >= C.AutoAttachPushSeconds) or hold.down or (falling and d <= C.VineAutoGrabWhileFalling) then
+				vinePush = 0
 				attachVine(i, pos.Y)
 				return
 			end
 		end
+	end
+
+	if not anyVine then
+		vinePush = 0
 	end
 
 	-- 기둥
@@ -377,10 +392,6 @@ local function tryGrab(dt: number, vert: number)
 			return
 		end
 		if fd <= R + C.AttachDistance then
-			if hold.up then
-				attachTrunk(angle, math.max(pos.Y, feetOff + 0.5))
-				return
-			end
 			-- 기둥 쪽으로 밀고 있으면 잠깐 뒤 자동으로 붙는다
 			local inward = -flat(pos).Unit
 			local md = humanoid.MoveDirection
@@ -548,21 +559,17 @@ function ClimbController.init()
 	UserInputService.JumpRequest:Connect(function()
 		ClimbController.letGo()
 	end)
-	-- 키보드 시험용: R = 🧗 오르기 버튼, F = ⬇ 내려가기 버튼 (E는 줍기 프롬프트 키라 피함) (휴대폰 버튼과 같은 동작)
+	-- 키보드 시험용: F = ⬇ 내려가기 버튼 (발판에서 기둥·덩굴로 내려갈 때). 오르기는 W(앞으로) (휴대폰 버튼과 같은 동작)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then
 			return
 		end
-		if input.KeyCode == Enum.KeyCode.R then
-			hold.up = true
-		elseif input.KeyCode == Enum.KeyCode.F then
+		if input.KeyCode == Enum.KeyCode.F then
 			hold.down = true
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.R then
-			hold.up = false
-		elseif input.KeyCode == Enum.KeyCode.F then
+		if input.KeyCode == Enum.KeyCode.F then
 			hold.down = false
 		end
 	end)

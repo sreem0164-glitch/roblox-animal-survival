@@ -173,9 +173,10 @@ local function tickBird(b, dt: number, t: number)
 			b.lock = tp
 			local ball = Build.part({
 				Name = "DiveWarning",
-				Shape = Enum.PartType.Ball,
-				Size = Vector3.one * T.DiveRadius * 2,
-				CFrame = CFrame.new(tp),
+				-- 납작한 원판 (공 모양은 카메라가 안에 들어가 화면이 빨갛게 덮였다)
+				Shape = Enum.PartType.Cylinder,
+				Size = Vector3.new(0.4, T.DiveRadius * 2, T.DiveRadius * 2),
+				CFrame = CFrame.new(tp - Vector3.new(0, 2.8, 0)) * CFrame.Angles(0, 0, math.rad(90)),
 				Color = Color3.fromRGB(255, 40, 40),
 				Material = Enum.Material.Neon,
 				Transparency = 0.6,
