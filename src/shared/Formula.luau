@@ -67,6 +67,13 @@ function Formula.monkeyIncome(record, facilityTier: number, rebirths: number): n
 		* Formula.rebirthMult(rebirths)
 end
 
+-- 원숭이 화면 크기 = clamp(크기^(1/3)) × 등급 배율
+function Formula.monkeyScale(record): number
+	local rarity = MonkeyConfig.Rarities[record.rarity]
+	local s = math.clamp((record.weight or 1) ^ (1 / 3), MonkeyConfig.ScaleMin, MonkeyConfig.ScaleMax)
+	return s * (rarity and rarity.SizeMult or 1)
+end
+
 -- 시설이 없어서 상한이 걸렸는가
 function Formula.isCapped(record, facilityTier: number): boolean
 	local biome = biomeById[record.biome]

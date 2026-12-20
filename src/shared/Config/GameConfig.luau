@@ -1,7 +1,8 @@
 -- 게임 전체 설정. 모든 수치는 [테스트 가정]이며 여기서 바꾼다.
 return {
 	Version = "Prototype 1",
-	Title = "🐒 원숭이 훔치기!",
+	Title = "원숭이 보호구역", -- [확정] 제목. "몰래 데려오기" 등 검색어는 게임 설명에 넣는다
+	EnglishTitle = "Monkey Sanctuary", -- [가정] 같은 이름 게임/상표 확인 전 임시
 
 	-- 서버 정원 [확정 8명]. Studio 게임 설정의 Max Players도 같은 값으로 맞춘다.
 	MaxPlayers = 8,

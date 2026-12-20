@@ -24,7 +24,7 @@ local function blockedReason(player: Player): string?
 		return "수호자에게 쫓기는 중에는 귀환할 수 없다"
 	end
 	if player:GetAttribute("Stealing") then
-		return "훔치는 중에는 귀환할 수 없다"
+		return "남의 원숭이를 데려가는 중에는 귀환할 수 없다"
 	end
 	return nil
 end

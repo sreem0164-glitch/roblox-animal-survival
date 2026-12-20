@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Biomes = require(Shared.Config.BiomeConfig)
 local MonkeyConfig = require(Shared.Config.MonkeyConfig)
 local Format = require(Shared.Format)
+local Formula = require(Shared.Formula)
 
 local MonkeyModel = require(script.Parent.Parent.Models.MonkeyModel)
 local MapService = require(script.Parent.MapService)
@@ -95,7 +96,7 @@ local function makeModel(biome, record, point)
 	local folder = MapService.BiomeFolders[biome.Id]
 	local species = MonkeyConfig.Species[biome.Id][record.species]
 	local rarity = MonkeyConfig.Rarities[record.rarity]
-	local scale = math.clamp(record.weight ^ (1 / 3), MonkeyConfig.ScaleMin, MonkeyConfig.ScaleMax)
+	local scale = Formula.monkeyScale(record)
 	local model, parts = MonkeyModel.build(folder, species, {
 		scale = scale,
 		rarity = record.rarity,
@@ -126,7 +127,7 @@ local function spawnAt(biome, point, record)
 	}
 	point.entry = entry
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "훔치기"
+	prompt.ActionText = "데려오기"
 	prompt.ObjectText = MonkeyConfig.Rarities[record.rarity].Name .. " 원숭이"
 	prompt.HoldDuration = MonkeyConfig.PickupHoldSeconds
 	prompt.MaxActivationDistance = MonkeyConfig.PickupDistance

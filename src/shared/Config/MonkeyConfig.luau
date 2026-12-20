@@ -1,12 +1,13 @@
 -- 원숭이 설정. 모두 [테스트 가정].
 return {
 	-- 등급: 확률, 수익 배율, 표시 색
+	-- SizeMult: 좋은 등급일수록 몸이 커진다 (화면 크기 배율에 곱함)
 	Rarities = {
-		{ Name = "일반", Chance = 0.60, Mult = 1, Color = Color3.fromRGB(235, 235, 235) },
-		{ Name = "희귀", Chance = 0.25, Mult = 3, Color = Color3.fromRGB(90, 170, 255) },
-		{ Name = "에픽", Chance = 0.10, Mult = 8, Color = Color3.fromRGB(190, 110, 255) },
-		{ Name = "전설", Chance = 0.045, Mult = 25, Color = Color3.fromRGB(255, 200, 60) },
-		{ Name = "신화", Chance = 0.005, Mult = 80, Color = Color3.fromRGB(255, 90, 120) },
+		{ Name = "일반", Chance = 0.60, Mult = 1, SizeMult = 1.0, Color = Color3.fromRGB(235, 235, 235) },
+		{ Name = "희귀", Chance = 0.25, Mult = 3, SizeMult = 1.1, Color = Color3.fromRGB(90, 170, 255) },
+		{ Name = "에픽", Chance = 0.10, Mult = 8, SizeMult = 1.25, Color = Color3.fromRGB(190, 110, 255) },
+		{ Name = "전설", Chance = 0.045, Mult = 25, SizeMult = 1.45, Color = Color3.fromRGB(255, 200, 60) },
+		{ Name = "신화", Chance = 0.005, Mult = 80, SizeMult = 1.7, Color = Color3.fromRGB(255, 90, 120) },
 	},
 
 	-- 크기: 로그정규 (중앙값 1, σ 0.99), 범위 0.5 ~ 30

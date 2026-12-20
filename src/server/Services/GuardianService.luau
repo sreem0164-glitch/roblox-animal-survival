@@ -46,6 +46,8 @@ local function setState(g, state: string)
 	g.state = state
 	g.stateAt = os.clock()
 	g.parts.Status.Text = STATE_TEXT[state] or ""
+	g.model:SetAttribute("State", state)
+	g.model:SetAttribute("TargetId", if g.target then g.target.UserId else 0)
 	if GameConfig.Debug.ShowGuardianState then
 		g.parts.Label.Text = ("%s <font size='14'>[%s]</font>"):format(g.biome.Guardian.Name, state)
 	end
@@ -59,7 +61,7 @@ local function setChased(player: Player?, value: boolean)
 end
 
 local function groundY(g): number
-	return if g.biome.Guardian.FlyHeight then g.biome.Guardian.FlyHeight else 1.2
+	return if g.biome.Guardian.FlyHeight then g.biome.Guardian.FlyHeight + g.scale else 1.2 * g.scale
 end
 
 local function place(g, pos: Vector3, look: Vector3?, hop: number?)
@@ -185,7 +187,9 @@ local function tickGuardian(g, dt: number, t: number)
 		end
 		local to = Build.flat(root.Position) - g.pos
 		local dist = to.Magnitude
-		if dist <= cfg.CatchRadius then
+		-- 몸이 커도 판정은 입(정면 끝) 기준 반경으로 한다
+		local mouth = g.pos + g.look * ((cfg.MouthOffset or 0) * g.scale)
+		if (Build.flat(root.Position) - mouth).Magnitude <= cfg.CatchRadius or dist <= cfg.CatchRadius then
 			g.target = nil
 			setChased(player, false)
 			Remotes.fx("catch", root.Position, cfg.Name)
@@ -215,7 +219,10 @@ end
 function GuardianService.init()
 	for _, biome in Biomes do
 		local folder = MapService.BiomeFolders[biome.Id]
-		local model, parts = GuardianModel.build(folder, biome.Guardian.Kind, biome.Guardian.Name)
+		local scale = biome.Guardian.Scale or 1
+		local model, parts = GuardianModel.build(folder, biome.Guardian.Kind, biome.Guardian.Name, scale)
+		model:SetAttribute("Kind", biome.Guardian.Kind)
+		model:SetAttribute("DisplayName", biome.Guardian.Name)
 		local home = Build.flat(MapService.nestCenter(biome))
 		local g = {
 			biome = biome,
@@ -225,6 +232,7 @@ function GuardianService.init()
 			pos = home,
 			look = -MapService.biomeDir(biome),
 			speed = Formula.guardianSpeed(biome),
+			scale = scale,
 			state = "sleep",
 			stateAt = 0,
 			target = nil :: Player?,

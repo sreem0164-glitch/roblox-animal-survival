@@ -3,12 +3,19 @@ local Build = require(script.Parent.Parent.Util.Build)
 
 local GuardianModel = {}
 
+-- 조립 중인 모델의 크기 배율 (build 안에서만 바뀐다)
+local S = 1
+
+local function sc(offset: CFrame): CFrame
+	return CFrame.new(offset.Position * S) * offset.Rotation
+end
+
 local function make(model: Model, root: BasePart, welds, name: string, shape: Enum.PartType, size: Vector3, color: Color3, offset: CFrame, material: Enum.Material?)
 	local p = Build.part({
 		Name = name,
 		Shape = shape,
-		Size = size,
-		CFrame = root.CFrame * offset,
+		Size = size * S,
+		CFrame = root.CFrame * sc(offset),
 		Color = color,
 		Material = material,
 		CanCollide = false,
@@ -20,9 +27,9 @@ local function make(model: Model, root: BasePart, welds, name: string, shape: En
 	local w = Instance.new("Weld")
 	w.Part0 = root
 	w.Part1 = p
-	w.C0 = offset
+	w.C0 = sc(offset)
 	w.Parent = p
-	welds[name] = { Weld = w, Base = offset }
+	welds[name] = { Weld = w, Base = sc(offset) }
 	return p
 end
 
@@ -59,7 +66,8 @@ local function crocodile(model, root, welds)
 end
 
 -- kind: "Toucan" | "Crocodile"
-function GuardianModel.build(parent: Instance, kind: string, name: string)
+function GuardianModel.build(parent: Instance, kind: string, name: string, scale: number?)
+	S = scale or 1
 	local model = Instance.new("Model")
 	model.Name = "Guardian_" .. kind
 	local root = Build.part({
@@ -78,12 +86,12 @@ function GuardianModel.build(parent: Instance, kind: string, name: string)
 	else
 		crocodile(model, root, welds)
 	end
-	local label = Build.label(root, 6, 200, 50, 160)
-	local status = Build.label(root, 9, 90, 70, 160)
+	local label = Build.label(root, 3 + 3 * S, 200, 50, 200)
+	local status = Build.label(root, 5 + 4 * S, 90, 70, 200)
 	status.Name = "Status"
 	status.TextColor3 = Color3.fromRGB(255, 220, 80)
 	model.Parent = parent
-	return model, { Root = root, Welds = welds, Label = label, Status = status, Kind = kind, Name = name }
+	return model, { Root = root, Welds = welds, Label = label, Status = status, Kind = kind, Name = name, Scale = S }
 end
 
 -- 날개짓/입 벌림 같은 간단한 움직임. t = 시간, intensity 0~1
@@ -98,7 +106,7 @@ function GuardianModel.animate(parts, t: number, intensity: number)
 	else
 		local jaw = math.max(0, math.sin(t * (4 + 8 * intensity))) * 0.5 * intensity
 		if w.Snout then
-			w.Snout.Weld.C0 = w.Snout.Base * CFrame.new(0, 0.6, 1.5) * CFrame.Angles(jaw, 0, 0) * CFrame.new(0, -0.6, -1.5)
+			w.Snout.Weld.C0 = w.Snout.Base * CFrame.new(0, 0.6 * parts.Scale, 1.5 * parts.Scale) * CFrame.Angles(jaw, 0, 0) * CFrame.new(0, -0.6 * parts.Scale, -1.5 * parts.Scale)
 		end
 		local sway = math.sin(t * (3 + 6 * intensity)) * (0.1 + 0.3 * intensity)
 		if w.Tail2 then
@@ -111,7 +119,7 @@ end
 function GuardianModel.setSleeping(parts, sleeping: boolean)
 	local head = parts.Welds.Head
 	if head then
-		head.Weld.C0 = if sleeping then head.Base * CFrame.new(0, -0.6, 0) * CFrame.Angles(math.rad(25), 0, 0) else head.Base
+		head.Weld.C0 = if sleeping then head.Base * CFrame.new(0, -0.6 * parts.Scale, 0) * CFrame.Angles(math.rad(25), 0, 0) else head.Base
 	end
 end
 

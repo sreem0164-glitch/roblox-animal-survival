@@ -1,4 +1,4 @@
--- 개인 기지: 소켓 배정, 기지 생성, 원숭이 배치(보호 구역/놀이터/보관함), 기지 안 자유 이동
+-- 개인 기지: 소켓 배정, 기지 생성, 원숭이 배치(보금자리/놀이터/보관함), 기지 안 자유 이동
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
@@ -141,10 +141,10 @@ local function buildBase(player: Player, socket: number)
 	fence(folder, cf * CFrame.new(S / 2, 0, 0) * CFrame.Angles(0, math.rad(90), 0), S, wood)
 	fence(folder, cf * CFrame.new(-S / 2 + 12, 0, S / 2), 24, wood)
 	fence(folder, cf * CFrame.new(S / 2 - 12, 0, S / 2), 24, wood)
-	-- 보호 구역 울타리 (반투명 초록)
+	-- 보금자리 울타리 (반투명 초록)
 	local green = Color3.fromRGB(90, 200, 130)
 	fence(folder, cf * CFrame.new(pr.X, 0, pr.Z + pr.D / 2), pr.W, green, 0.4)
-	Build.sign(cf * CFrame.new(pr.X + pr.W / 2 + 3, 0, pr.Z) * CFrame.Angles(0, math.rad(180), 0), ("보호 구역\n수익 %d%% · 약탈 불가"):format(Econ.ProtectRate * 100), folder, 10)
+	Build.sign(cf * CFrame.new(pr.X + pr.W / 2 + 3, 0, pr.Z) * CFrame.Angles(0, math.rad(180), 0), ("🏡 보금자리\n수익 %d%% · 약탈 불가"):format(Econ.ProtectRate * 100), folder, 10)
 
 	Build.sign(cf * CFrame.new(-20, 0, S / 2 + 3) * CFrame.Angles(0, math.rad(180), 0), player.DisplayName .. "의 기지", folder, 18)
 
@@ -267,7 +267,7 @@ end
 local function spawnBaseMonkey(base, record)
 	local species = MonkeyConfig.Species[record.biome][record.species]
 	local rarity = MonkeyConfig.Rarities[record.rarity]
-	local scale = math.clamp(record.weight ^ (1 / 3), MonkeyConfig.ScaleMin, MonkeyConfig.ScaleMax)
+	local scale = Formula.monkeyScale(record)
 	local model, parts = MonkeyModel.build(base.monkeysFolder, species, {
 		scale = scale,
 		rarity = record.rarity,
@@ -279,7 +279,7 @@ local function spawnBaseMonkey(base, record)
 	return model, parts
 end
 
--- 모든 원숭이를 수익 순으로 정렬해 보호 구역 → 놀이터 → 보관함에 배치한다
+-- 모든 원숭이를 수익 순으로 정렬해 보금자리 → 놀이터 → 보관함에 배치한다
 function BaseService.arrange(player: Player)
 	local base = bases[player]
 	local data = DataService.get(player)
@@ -323,7 +323,7 @@ function BaseService.arrange(player: Player)
 			entry.model:SetAttribute("IncomePerSec", income)
 			local text, color = BaseService.describe(item.rec)
 			local capped = Formula.isCapped(item.rec, data.facility)
-			local zoneText = if zone == "protect" then "🛡 보호 구역" else "놀이터"
+			local zoneText = if zone == "protect" then "🏡 보금자리" else "놀이터"
 			entry.parts.Label.TextColor3 = color
 			MonkeyModel.setLabel(entry.parts, ("%s\n<font color='#FFE066'>+%s/초</font> %s%s"):format(text, Format.num(income), zoneText, capped and " <font color='#FF8080'>(고향 시설 없음: 시무룩)</font>" or ""))
 		end

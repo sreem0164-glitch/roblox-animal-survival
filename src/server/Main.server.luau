@@ -1,4 +1,4 @@
--- 🐒 원숭이 훔치기! 서버 시작점 (Prototype 1)
+-- 원숭이 보호구역 서버 시작점 (Prototype 1)
 -- 이 프로젝트는 생존 게임 스크립트를 포함하지 않는다 (생존 게임은 archive/survival 에 보관).
 local Players = game:GetService("Players")
 

@@ -1,4 +1,4 @@
-# 🐒 원숭이 훔치기! (Steal a Monkey!) — 브랜치 `feature/steal-a-monkey`
+# 원숭이 보호구역 (Monkey Sanctuary, 임시 영문명) — 브랜치 `feature/steal-a-monkey`
 
 야생 서식지에서 원숭이를 몰래 데려와 내 기지에서 키우고, 러닝머신으로 빨라져 더 위험한 서식지에 도전하는 게임.
 

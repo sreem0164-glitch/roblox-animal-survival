@@ -19,6 +19,8 @@ return {
 		Guardian = {
 			Kind = "Toucan",
 			Name = "큰부리새",
+			Scale = 2.0, -- 서식지마다 다르게. 높은 단계일수록 크게 [가정]
+			MouthOffset = 3.5, -- 잡기 판정 기준점: 몸 중심에서 정면으로 (Scale 1 기준 스터드)
 			MinSpeed = 14,
 			WakeSeconds = 0.9,
 			GiveUpSeconds = 8,
@@ -46,6 +48,8 @@ return {
 		Guardian = {
 			Kind = "Crocodile",
 			Name = "악어",
+			Scale = 2.6,
+			MouthOffset = 6,
 			MinSpeed = 14,
 			WakeSeconds = 0.9,
 			GiveUpSeconds = 12,
