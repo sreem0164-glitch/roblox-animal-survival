@@ -31,6 +31,34 @@ function Geometry.rootAngle(k: number): number
 	return Geometry.baseAngle(k) + 180 / Config.BaseSockets
 end
 
+-- 새싹 가지: 각도가 어느 새싹 가지 범위 안인가
+local function angleDiff(a: number, b: number): number
+	return math.abs((a - b + 180) % 360 - 180)
+end
+
+function Geometry.sproutAt(angleDeg: number): number?
+	for i, a in Config.Sprout.Angles do
+		if angleDiff(angleDeg, a) <= Config.Sprout.Span / 2 then
+			return i
+		end
+	end
+	return nil
+end
+
+-- 발이 새싹 가지 위에 있나 (pos = 몸 중심, feetOff = 몸 중심 → 발)
+function Geometry.onSprout(pos: Vector3, feetOff: number): boolean
+	local S = Config.Sprout
+	local r = Geometry.flatDist(pos)
+	return math.abs(pos.Y - feetOff - S.Y) < 2 and r <= S.Outer + 1 and Geometry.sproutAt(Geometry.angleOf(pos)) ~= nil
+end
+
+function Geometry.floorName(id: number): string
+	if id == 0 then
+		return Config.Sprout.Name
+	end
+	return Config.Floors[id].Name
+end
+
 -- 덩굴: { top, bottom }
 Geometry.Vines = {}
 do
@@ -87,6 +115,10 @@ do
 	for _, a in { 135, 315 } do
 		table.insert(Geometry.Slides, makeSlide(a, 234, 255, F2.Y + 0.5, 0.55, "2층 미끄럼틀"))
 	end
+	-- 새싹 가지 끝에서 짧게 감아 내려오는 미끄럼틀
+	for _, a in Config.Sprout.Angles do
+		table.insert(Geometry.Slides, makeSlide(a, Config.Sprout.Outer + 2, Config.Sprout.Outer + 8, Config.Sprout.Y + 0.5, 0.15, "새싹 미끄럼틀"))
+	end
 end
 
 -- 경로 위 s 지점의 위치와 진행 방향
@@ -130,6 +162,14 @@ do
 		end
 		Geometry.MonkeySpawns[f.Id] = list
 	end
+	-- 0 = 새싹 가지
+	local list = {}
+	for _, a in Config.Sprout.Angles do
+		for _, off in { -9, 9 } do
+			table.insert(list, Geometry.polar(a + off, 112, Config.Sprout.Y))
+		end
+	end
+	Geometry.MonkeySpawns[0] = list
 end
 
 -- 위치가 어느 층 발판 위인가 (0 = 지상, nil = 공중/등반 중)

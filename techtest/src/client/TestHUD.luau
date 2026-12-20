@@ -313,7 +313,7 @@ function TestHUD.init()
 			Action:FireServer("SetSpeed", v)
 		end)
 	end
-	for _, t in { { "ground", "→ 내 기지" }, { "trunk", "→ 기둥 앞" }, { "f1", "→ 1층" }, { "f2", "→ 2층" } } do
+	for _, t in { { "ground", "→ 내 기지" }, { "trunk", "→ 기둥 앞" }, { "sprout", "→ 새싹 가지" }, { "f1", "→ 1층" }, { "f2", "→ 2층" } } do
 		smallButton(panel, t[2], 92, function()
 			Action:FireServer("Teleport", t[1])
 		end)
@@ -352,10 +352,12 @@ function TestHUD.init()
 				floorId = f.Id
 			end
 		end
+		local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local onSprout = floorId == 0 and myRoot ~= nil and h >= Config.Sprout.Y - 2 and h <= Config.Sprout.Y + 2 and Geometry.sproutAt(Geometry.angleOf(myRoot.Position)) ~= nil
 		local speed = player:GetAttribute("ClimbSpeed") or Config.Climb.BaseSpeed
 		info.Text = ("높이 %d · %s · %s · 등반속도 %d · 성공 %d · 서버이상기록 %d%s"):format(
 			math.floor(h),
-			if floorId == 0 then "지상" else Config.Floors[floorId].Name,
+			if floorId == 0 then (if onSprout then Config.Sprout.Name else "지상") else Config.Floors[floorId].Name,
 			MODE_NAME[st.mode] or st.mode,
 			speed,
 			player:GetAttribute("Successes") or 0,
@@ -442,7 +444,7 @@ function TestHUD.init()
 
 	-- 첫 접속 안내
 	task.delay(2, function()
-		toast("세계수 기술 시험: 기둥 앞에서 앞으로 밀면 오른다. 1층 원숭이를 데려와 미끄럼틀·덩굴로 탈출!", "info")
+		toast("세계수 기술 시험: 기둥 앞에서 앞으로 밀면 오른다. 먼저 🌱 새싹 가지(약 4초)에서 첫 원숭이를 데려와 보자!", "info")
 		toast(("덩굴 %d개 · 미끄럼틀 %d개 · 잎 그물 %d개 · 키보드: W=오르기 S=내려가기 F=발판에서 내려가기 Space=놓기"):format(#Geometry.Vines, #Geometry.Slides, #Geometry.Nets), "info")
 	end)
 end

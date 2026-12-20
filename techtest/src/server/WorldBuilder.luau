@@ -244,6 +244,27 @@ local function buildNets(root)
 	end
 end
 
+-- 새싹 가지 (첫 5초 연습 단계): 기둥에 붙은 부채꼴 발판 + 짧은 미끄럼틀
+local function buildSprouts(root)
+	local folder = Instance.new("Folder")
+	folder.Name = "Sprouts"
+	folder.Parent = root
+	local S = Config.Sprout
+	local T = Config.DeckThickness
+	local n = 6
+	local step = S.Span / n
+	local width = 2 * S.Outer * math.tan(math.rad(step / 2)) + 1
+	for _, a in S.Angles do
+		for k = 1, n do
+			local ang = a - S.Span / 2 + (k - 0.5) * step
+			radialBlock(folder, "SproutDeck", ang, Config.TrunkRadius - 2, S.Outer, width, T, S.Y, S.Color, Enum.Material.Grass)
+		end
+		radialBlock(folder, "SproutWood", a, Config.TrunkRadius, S.Outer - 8, 14, 6, S.Y - T, BARK, Enum.Material.Wood)
+		local p = Geometry.polar(a + 12, Config.TrunkRadius + 4, S.Y)
+		Build.sign(CFrame.lookAt(p, p + Geometry.polar(a + 12, 1, 0)), "🌱 " .. S.Name, folder, 10)
+	end
+end
+
 -- 광장 시설 자리 (검토용 회색 상자): 상점, 훈련소
 local function buildPlazaFacilities(root)
 	local folder = Instance.new("Folder")
@@ -278,6 +299,7 @@ function WorldBuilder.build()
 	buildVines(root)
 	buildSlides(root)
 	buildNets(root)
+	buildSprouts(root)
 	buildPlazaFacilities(root)
 
 	local spawn = Instance.new("SpawnLocation")

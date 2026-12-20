@@ -243,8 +243,15 @@ local function updateTrunk(dt: number, vert: number, side: number)
 	local r = R + C.SurfaceOffset
 	trunkAngle -= math.deg(side * speed * C.SideMult * dt / r)
 
+	local S = Config.Sprout
+	local onSproutAngle = Geometry.sproutAt(trunkAngle) ~= nil
 	-- 위로: 머리가 발판 밑면에 닿으면 발판 위로 올라선다
 	if vy > 0 then
+		if onSproutAngle and prevY < S.Y and trunkY + HEAD >= S.Y - Config.DeckThickness then
+			local pos = Geometry.polar(trunkAngle, r + 4, S.Y + feetOff + 0.2)
+			standAt(pos, flat(pos), nil)
+			return
+		end
 		for _, f in Config.Floors do
 			local bottom = f.Y - Config.DeckThickness
 			if prevY < f.Y and trunkY + HEAD >= bottom then
@@ -260,6 +267,11 @@ local function updateTrunk(dt: number, vert: number, side: number)
 		local feet = trunkY - feetOff
 		if feet <= 0.3 then
 			local pos = Geometry.polar(trunkAngle, r + 1.5, feetOff + 0.3)
+			standAt(pos, -flat(pos), nil)
+			return
+		end
+		if onSproutAngle and prevY - feetOff >= S.Y - 0.5 and feet <= S.Y + 0.2 then
+			local pos = Geometry.polar(trunkAngle, r + 1.5, S.Y + feetOff + 0.2)
 			standAt(pos, -flat(pos), nil)
 			return
 		end
@@ -389,6 +401,10 @@ local function tryGrab(dt: number, vert: number)
 		if onFloor and onFloor > 0 and hold.down then
 			local f = Config.Floors[onFloor]
 			attachTrunk(angle, f.Y - Config.DeckThickness - HEAD - 0.5)
+			return
+		end
+		if hold.down and Geometry.onSprout(pos, feetOff) then
+			attachTrunk(angle, Config.Sprout.Y - Config.DeckThickness - HEAD - 0.5)
 			return
 		end
 		if fd <= R + C.AttachDistance then

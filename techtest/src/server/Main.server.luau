@@ -163,6 +163,10 @@ local TELEPORTS = {
 		local pos = Geometry.polar(100, 110, Config.Floors[2].Y + 4)
 		return CFrame.lookAt(pos, Vector3.new(0, pos.Y, 0))
 	end,
+	sprout = function()
+		local pos = Geometry.polar(Config.Sprout.Angles[2], 112, Config.Sprout.Y + 4)
+		return CFrame.lookAt(pos, Vector3.new(0, pos.Y, 0))
+	end,
 	trunk = function()
 		-- 기둥 바로 앞 지상 (등반 시작 연습)
 		local pos = Geometry.polar(60, Config.TrunkRadius + 6, 4)
@@ -175,7 +179,7 @@ Remotes.onAction("SetSpeed", function(player, v)
 		return
 	end
 	player:SetAttribute("ClimbSpeed", v)
-	Remotes.notify(player, ("등반 속도 %d (1층 약 %.1f초 / 2층 약 %.1f초)"):format(v, Config.Floors[1].Y / v, Config.Floors[2].Y / v), "info")
+	Remotes.notify(player, ("등반 속도 %d (새싹 약 %.1f초 / 1층 약 %.1f초 / 2층 약 %.1f초)"):format(v, Config.Sprout.Y / v, Config.Floors[1].Y / v, Config.Floors[2].Y / v), "info")
 end, 0.2)
 
 Remotes.onAction("Teleport", function(player, where)

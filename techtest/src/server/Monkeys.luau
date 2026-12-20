@@ -78,7 +78,7 @@ local function spawnAt(point, record)
 	local model, parts = MonkeyModel.build(folder, species, { scale = scaleOf(record), rarity = record.rarity, rarityColor = rarity.Color })
 	model.Name = "WildMonkey"
 	parts.Label.TextColor3 = rarity.Color
-	MonkeyModel.setLabel(parts, ("%s 원숭이 · %s"):format(rarity.Name, Config.Floors[point.floor].Name))
+	MonkeyModel.setLabel(parts, ("%s 원숭이 · %s"):format(rarity.Name, Geometry.floorName(point.floor)))
 	MonkeyModel.setPose(parts, "Sit")
 	MonkeyModel.placeAt(model, parts, point.pos + Vector3.new(0, 0.2, 0), -Geometry.polar(Geometry.angleOf(point.pos), 1, 0))
 	local entry = { point = point, record = record, model = model, parts = parts, taken = false }
@@ -173,7 +173,7 @@ local function succeed(player: Player, c)
 	player:SetAttribute("Successes", n)
 	player:SetAttribute("Tutorial", false)
 	Remotes.fx("success", pos, MonkeyConfig.Rarities[c.record.rarity].Color)
-	Remotes.fxTo(player, "successScreen", pos, ("%s 성공! (누적 %d회, 걸린 시간 %.1f초)"):format(Config.Floors[c.floor].Name, n, os.clock() - c.startAt))
+	Remotes.fxTo(player, "successScreen", pos, ("%s 성공! (누적 %d회, 걸린 시간 %.1f초)"):format(Geometry.floorName(c.floor), n, os.clock() - c.startAt))
 	if c.floor == 2 and not player:GetAttribute("Floor2Reward") then
 		player:SetAttribute("Floor2Reward", true)
 		Remotes.notify(player, "🎁 튜토리얼 보상: 2층 시설 무료 해금 (시험 단계: 알림만)", "good")
