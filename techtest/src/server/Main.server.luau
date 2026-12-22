@@ -179,7 +179,7 @@ Remotes.onAction("SetSpeed", function(player, v)
 		return
 	end
 	player:SetAttribute("ClimbSpeed", v)
-	Remotes.notify(player, ("등반 속도 %d (새싹 약 %.1f초 / 1층 약 %.1f초 / 2층 약 %.1f초)"):format(v, Config.Sprout.Y / v, Config.Floors[1].Y / v, Config.Floors[2].Y / v), "info")
+	Remotes.notify(player, ("등반 속도 %d (새싹 약 %.1f초 / 1층 약 %.1f초 / 2층 약 %.1f초)"):format(v :: number, Config.Sprout.Y / v, Config.Floors[1].Y / v, Config.Floors[2].Y / v), "info")
 end, 0.2)
 
 Remotes.onAction("Teleport", function(player, where)

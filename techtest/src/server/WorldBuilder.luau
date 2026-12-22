@@ -1,4 +1,4 @@
--- 세계수 회색 시험 맵 생성 (기본 Part만 사용)
+-- 세계수 시험 맵 생성 (기본 Part만 사용) + 배경·조명 1차 아트 패스
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 
@@ -54,17 +54,25 @@ local function ring(parent, name, r0, r1, topY, thick, color, material, segments
 end
 
 local function buildIsland(root)
-	part({ Name = "Ocean", Size = Vector3.new(Config.OceanSize, 1, Config.OceanSize), CFrame = CFrame.new(0, -3, 0), Color = Color3.fromRGB(40, 150, 220), Material = Enum.Material.SmoothPlastic, Transparency = 0.15, CanCollide = false, Parent = root })
+	part({ Name = "Ocean", Size = Vector3.new(Config.OceanSize, 1, Config.OceanSize), CFrame = CFrame.new(0, -3, 0), Color = Color3.fromRGB(35, 150, 205), Material = Enum.Material.SmoothPlastic, Transparency = 0.1, CanCollide = false, Parent = root })
 	-- 바다 밑 안전 바닥: 빠지면 해변으로 돌려보낸다 (서버 Main에서 처리)
 	part({ Name = "SeaFloor", Size = Vector3.new(Config.OceanSize, 2, Config.OceanSize), CFrame = CFrame.new(0, -12, 0), Color = Color3.fromRGB(30, 90, 140), Transparency = 1, Parent = root })
 	Build.disk("Sand", Vector3.zero, Config.IslandRadius, 0, Color3.fromRGB(235, 215, 160), Enum.Material.Sand, root)
 	Build.disk("Grass", Vector3.zero, Config.IslandRadius - 30, 0.1, Color3.fromRGB(110, 175, 80), Enum.Material.Grass, root)
 	Build.disk("Plaza", Vector3.zero, Config.PlazaOuter, 0.2, Color3.fromRGB(205, 180, 140), Enum.Material.Cobblestone, root)
-	-- 해변 바위 몇 개
-	for i = 1, 16 do
-		local a = i * 22.5 + 7
-		local p = Geometry.polar(a, Config.IslandRadius - 6, 2)
-		part({ Name = "Rock", Size = Vector3.new(14, 7, 12), CFrame = CFrame.new(p) * CFrame.Angles(0, math.rad(a * 3), 0), Color = Color3.fromRGB(130, 130, 135), Material = Enum.Material.Slate, Parent = root })
+	-- 얕은 물 띠 + 파도 거품 (섬 가장자리)
+	Build.disk("Shallow", Vector3.zero, Config.IslandRadius + 70, -2.45, Color3.fromRGB(95, 215, 215), Enum.Material.SmoothPlastic, root).CanCollide = false
+	local foam = Build.disk("Foam", Vector3.zero, Config.IslandRadius + 10, -2.3, Color3.fromRGB(245, 250, 250), Enum.Material.SmoothPlastic, root)
+	foam.CanCollide = false
+	foam.Transparency = 0.25
+	-- 해변 바위: 크기·각도·색을 제각각 (반복 소품 변주)
+	local rng = Random.new(11)
+	for i = 1, 22 do
+		local a = i * (360 / 22) + rng:NextNumber(-6, 6)
+		local s = rng:NextNumber(0.6, 1.5)
+		local p = Geometry.polar(a, Config.IslandRadius - rng:NextNumber(0, 14), 1.5 * s)
+		local g = rng:NextInteger(118, 150)
+		part({ Name = "Rock", Size = Vector3.new(14 * s, 7 * s, 11 * s), CFrame = CFrame.new(p) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), math.rad(rng:NextNumber(0, 360)), math.rad(rng:NextNumber(-10, 10))), Color = Color3.fromRGB(g, g, g + 8), Material = Enum.Material.Slate, Parent = root })
 	end
 end
 
@@ -98,11 +106,44 @@ local function buildTrunk(root)
 	end
 	-- 속을 채우는 기둥 (보이지 않음, 안으로 들어가지 못하게)
 	part({ Name = "Core", Shape = Enum.PartType.Cylinder, Size = Vector3.new(H, R * 2 - 8, R * 2 - 8), CFrame = CFrame.new(0, H / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), Transparency = 1, Parent = trunk })
-	-- 꼭대기 잎 덮개
-	for i = 1, 10 do
-		local a = i * 36
-		local p = Geometry.polar(a, 60 + (i % 3) * 20, H + 10 + (i % 2) * 12)
-		part({ Name = "Canopy", Size = Vector3.new(60, 22, 60), CFrame = CFrame.new(p), Color = LEAF, Material = Enum.Material.Grass, Parent = root })
+	-- 꼭대기 잎 덮개: 크기·명도가 다른 공을 뭉쳐 둥근 실루엣 (멀리서 보이는 랜드마크)
+	local crng = Random.new(5)
+	local shades = { Color3.fromRGB(80, 165, 60), LEAF, Color3.fromRGB(150, 220, 95) }
+	for i = 1, 26 do
+		local a = i * 137.5 -- 황금각으로 고르게 퍼뜨림
+		local r = 25 + crng:NextNumber(0, 105)
+		local d = crng:NextNumber(55, 90)
+		local y = H + 14 + (1 - r / 130) * 40 + crng:NextNumber(-6, 6)
+		local shade = shades[if y > H + 40 then 3 elseif y > H + 25 then 2 else 1]
+		part({ Name = "Canopy", Shape = Enum.PartType.Ball, Size = Vector3.one * d, CFrame = CFrame.new(Geometry.polar(a, r, y)), Color = shade, Material = Enum.Material.Grass, Parent = root })
+	end
+	-- 떨어지는 잎 (임시: 기본 파티클 텍스처를 초록으로)
+	local leafSrc = part({ Name = "LeafFall", Size = Vector3.new(220, 1, 220), CFrame = CFrame.new(0, H - 5, 0), Transparency = 1, CanCollide = false, CanQuery = false, Parent = root })
+	local pe = Instance.new("ParticleEmitter")
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.Rate = 12
+	pe.Lifetime = NumberRange.new(14, 20)
+	pe.Speed = NumberRange.new(2, 4)
+	pe.Acceleration = Vector3.new(1.5, -1.2, 0.8)
+	pe.EmissionDirection = Enum.NormalId.Bottom
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-90, 90)
+	pe.Size = NumberSequence.new(1.4)
+	pe.Color = ColorSequence.new(Color3.fromRGB(150, 220, 90), Color3.fromRGB(230, 210, 90))
+	pe.LightEmission = 0.1
+	pe.Parent = leafSrc
+	-- 줄기 디테일: 이끼 조각과 옹이 (등반 판정에 걸리지 않게 CanQuery 끔)
+	local mrng = Random.new(3)
+	for i = 1, 40 do
+		local a = mrng:NextNumber(0, 360)
+		local y = mrng:NextNumber(4, H - 8)
+		local p = Geometry.polar(a, R + 0.4, y)
+		local look = CFrame.lookAt(p, p + Geometry.polar(a, 1, 0))
+		if i % 4 == 0 then
+			part({ Name = "Knot", Shape = Enum.PartType.Ball, Size = Vector3.one * mrng:NextNumber(4, 7), CFrame = look, Color = Color3.fromRGB(85, 58, 38), Material = Enum.Material.Wood, CanCollide = false, CanQuery = false, Parent = trunk })
+		else
+			part({ Name = "Moss", Size = Vector3.new(mrng:NextNumber(4, 10), mrng:NextNumber(3, 8), 0.6), CFrame = look * CFrame.new(0, 0, -0.4) * CFrame.Angles(0, 0, math.rad(mrng:NextNumber(-20, 20))), Color = Color3.fromRGB(95, 150, 70), Material = Enum.Material.Grass, CanCollide = false, CanQuery = false, Parent = trunk })
+		end
 	end
 	-- 노란 손잡이 띠 (장식: 실제 등반은 기둥 어디서나 가능)
 	local grips = Instance.new("Folder")
@@ -278,6 +319,117 @@ local function buildPlazaFacilities(root)
 	end
 end
 
+-- 기지 바깥 풀밭(뿌리 벽 바깥 ~ 해변 앞): 나무·덤불·원색 꽃 포인트
+local function buildIslandFlora(root)
+	local folder = Instance.new("Folder")
+	folder.Name = "Flora"
+	folder.Parent = root
+	local rng = Random.new(21)
+	local r0, r1 = Config.WallRootOuter + 20, Config.IslandRadius - 40
+	local greens = { Color3.fromRGB(75, 155, 55), Color3.fromRGB(105, 185, 70), Color3.fromRGB(140, 205, 85) }
+	local flowers = { Color3.fromRGB(255, 120, 170), Color3.fromRGB(255, 215, 70), Color3.fromRGB(255, 250, 245), Color3.fromRGB(255, 150, 70), Color3.fromRGB(170, 130, 255) }
+	-- 작은 나무
+	for i = 1, 16 do
+		local a = i * (360 / 16) + rng:NextNumber(-8, 8)
+		local r = rng:NextNumber(r0, r1)
+		local h = rng:NextNumber(16, 28)
+		local base = Geometry.polar(a, r, 0)
+		part({ Name = "TreeTrunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 3, 3), CFrame = CFrame.new(base + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = BARK, Material = Enum.Material.Wood, Parent = folder })
+		for k = 1, 3 do
+			local off = Vector3.new(rng:NextNumber(-4, 4), h + rng:NextNumber(-2, 4), rng:NextNumber(-4, 4))
+			part({ Name = "TreeLeaf", Shape = Enum.PartType.Ball, Size = Vector3.one * rng:NextNumber(10, 16), CFrame = CFrame.new(base + off), Color = greens[rng:NextInteger(1, 3)], Material = Enum.Material.Grass, CanCollide = false, Parent = folder })
+		end
+	end
+	-- 덤불과 그 둘레 꽃
+	for i = 1, 40 do
+		local a = rng:NextNumber(0, 360)
+		local r = rng:NextNumber(r0, r1)
+		local d = rng:NextNumber(4, 9)
+		local c = Geometry.polar(a, r, d * 0.3)
+		part({ Name = "Bush", Shape = Enum.PartType.Ball, Size = Vector3.one * d, CFrame = CFrame.new(c), Color = greens[rng:NextInteger(1, 3)], Material = Enum.Material.Grass, CanCollide = false, Parent = folder })
+		if i % 2 == 0 then
+			local col = flowers[rng:NextInteger(1, #flowers)]
+			for _ = 1, 3 do
+				local fp = c + Vector3.new(rng:NextNumber(-d, d), 0, rng:NextNumber(-d, d))
+				part({ Name = "Flower", Shape = Enum.PartType.Ball, Size = Vector3.one * 1.4, CFrame = CFrame.new(fp.X, 0.8, fp.Z), Color = col, Material = Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false, Parent = folder })
+			end
+		end
+	end
+end
+
+-- 수평선 배경: 먼 섬과 산 실루엣 (대기 안개에 흐려져 깊이감을 줌)
+local function buildHorizon(root)
+	local folder = Instance.new("Folder")
+	folder.Name = "Horizon"
+	folder.Parent = root
+	local rng = Random.new(31)
+	for i = 1, 9 do
+		local a = i * 40 + rng:NextNumber(-12, 12)
+		local r = rng:NextNumber(1050, 1350)
+		local c = Geometry.polar(a, r, 0)
+		local w = rng:NextNumber(120, 220)
+		part({ Name = "FarIsland", Shape = Enum.PartType.Ball, Size = Vector3.one * w, CFrame = CFrame.new(c - Vector3.new(0, w * 0.38, 0)), Color = Color3.fromRGB(90, 160, 85), Material = Enum.Material.Grass, CanCollide = false, CanQuery = false, Parent = folder })
+		-- 45도 돌린 블록 = 삼각형 산
+		for k = 1, rng:NextInteger(1, 2) do
+			local L = rng:NextNumber(90, 170)
+			local mc = c + Geometry.polar(a + 90, rng:NextNumber(-w / 3, w / 3), 0)
+			part({ Name = "FarPeak", Size = Vector3.new(L, L, rng:NextNumber(60, 110)), CFrame = CFrame.lookAt(mc, Vector3.zero) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(45)), Color = Color3.fromRGB(110, 135, 125), Material = Enum.Material.Rock, CanCollide = false, CanQuery = false, Parent = folder })
+		end
+	end
+end
+
+local function ensure(className, name)
+	local o = Lighting:FindFirstChild(name) or Instance.new(className)
+	o.Name = name
+	o.Parent = Lighting
+	return o
+end
+
+-- 조명: 따뜻한 오후 + 연보라 그늘 + 숲색 대기 (Roblox 공식 튜토리얼 방식, 수치는 이 맵에 맞춘 시작값)
+local function setupLighting()
+	Lighting.ClockTime = 15.5
+	Lighting.GeographicLatitude = 30
+	Lighting.Brightness = 2.6
+	Lighting.Ambient = Color3.fromRGB(95, 90, 115)
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 140, 175)
+	Lighting.ColorShift_Top = Color3.fromRGB(255, 232, 200)
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 0.5
+	Lighting.GlobalShadows = true
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atm.Density = 0.3
+	atm.Offset = 0.25
+	atm.Haze = 1.2
+	atm.Glare = 0.3
+	atm.Color = Color3.fromRGB(195, 225, 235)
+	atm.Decay = Color3.fromRGB(120, 150, 130)
+	atm.Parent = Lighting
+	local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+	sky.SunAngularSize = 14
+	sky.Parent = Lighting
+	local cc = ensure("ColorCorrectionEffect", "WTColor")
+	cc.Saturation = 0.15
+	cc.Contrast = 0.08
+	cc.Brightness = 0.02
+	cc.TintColor = Color3.fromRGB(255, 250, 240)
+	local bloom = ensure("BloomEffect", "WTBloom")
+	bloom.Intensity = 0.6
+	bloom.Size = 24
+	bloom.Threshold = 1.6
+	local rays = ensure("SunRaysEffect", "WTSunRays")
+	rays.Intensity = 0.06
+	rays.Spread = 0.6
+	-- 움직이는 구름
+	local terrain = Workspace:FindFirstChildOfClass("Terrain")
+	if terrain then
+		local clouds = terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+		clouds.Cover = 0.55
+		clouds.Density = 0.6
+		clouds.Color = Color3.fromRGB(255, 252, 245)
+		clouds.Parent = terrain
+	end
+end
+
 function WorldBuilder.build()
 	for _, name in { "Baseplate", "SpawnLocation" } do
 		local old = Workspace:FindFirstChild(name)
@@ -301,6 +453,8 @@ function WorldBuilder.build()
 	buildNets(root)
 	buildSprouts(root)
 	buildPlazaFacilities(root)
+	buildIslandFlora(root)
+	buildHorizon(root)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "PlazaSpawn"
@@ -312,13 +466,7 @@ function WorldBuilder.build()
 	spawn.Transparency = 0.5
 	spawn.Parent = root
 
-	Lighting.ClockTime = 13
-	Lighting.Brightness = 2.2
-	local atm = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-	atm.Density = 0.25
-	atm.Haze = 1
-	atm.Color = Color3.fromRGB(200, 230, 255)
-	atm.Parent = Lighting
+	setupLighting()
 
 	WorldBuilder.Root = root
 	WorldBuilder.Bases = bases
