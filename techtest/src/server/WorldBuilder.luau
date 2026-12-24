@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage").WTShared
 local Config = require(Shared.WTConfig)
 local Geometry = require(Shared.Geometry)
 local Build = require(script.Parent.Util.Build)
+local Decor = require(script.Parent.Decor)
 
 local WorldBuilder = {}
 
@@ -453,8 +454,13 @@ function WorldBuilder.build()
 	buildNets(root)
 	buildSprouts(root)
 	buildPlazaFacilities(root)
-	buildIslandFlora(root)
-	buildHorizon(root)
+	-- 장식은 실패해도 게임 진행을 막지 않게 따로 보호
+	for _, deco in { buildIslandFlora, buildHorizon, Decor.build } do
+		local ok, err = pcall(deco, root)
+		if not ok then
+			warn("[WT 장식 오류]", err)
+		end
+	end
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "PlazaSpawn"
@@ -466,7 +472,10 @@ function WorldBuilder.build()
 	spawn.Transparency = 0.5
 	spawn.Parent = root
 
-	setupLighting()
+	local ok, err = pcall(setupLighting)
+	if not ok then
+		warn("[WT 조명 오류]", err)
+	end
 
 	WorldBuilder.Root = root
 	WorldBuilder.Bases = bases

@@ -33,6 +33,9 @@ ClimbController.state = {
 	nearTrunk = false,
 	nearVine = false,
 	nearSlide = false,
+	trunkGap = -1, -- 진단: 기둥 표면까지 수평 거리
+	pushTime = 0, -- 진단: 기둥 쪽으로 민 시간
+	inputSrc = "?", -- 진단: pm = PlayerModule, md = MoveDirection 예비, none = 입력 없음
 }
 
 local hold = { up = false, down = false }
@@ -86,6 +89,22 @@ local function moveInput(): (number, number)
 		end)
 		if ok and typeof(v) == "Vector3" then
 			mv = v
+		end
+	end
+	ClimbController.state.inputSrc = if controls then "pm" else "none"
+	-- 예비 경로: PlayerModule 입력을 못 받으면 Humanoid.MoveDirection을 등반면 기준으로 바꿔 쓴다
+	if mv.Magnitude < 0.05 and humanoid and hrp and mode ~= "none" and mode ~= "slide" then
+		local md = humanoid.MoveDirection
+		if md.Magnitude > 0.05 then
+			local inward: Vector3
+			if mode == "trunk" then
+				inward = -flat(hrp.Position).Unit
+			else
+				inward = Geometry.Vines[vineIndex].mount
+			end
+			local right = inward:Cross(Vector3.yAxis)
+			mv = Vector3.new(md:Dot(right), 0, -md:Dot(inward))
+			ClimbController.state.inputSrc = "md"
 		end
 	end
 	local vert = -mv.Z + (if hold.up then 1 else 0) - (if hold.down then 1 else 0)
@@ -394,6 +413,7 @@ local function tryGrab(dt: number, vert: number)
 
 	-- 기둥
 	local fd = flat(pos).Magnitude
+	st.trunkGap = fd - R
 	if fd <= R + C.AttachDistance + 2 then
 		st.nearTrunk = true
 		local angle = Geometry.angleOf(pos)
@@ -413,6 +433,7 @@ local function tryGrab(dt: number, vert: number)
 			local md = humanoid.MoveDirection
 			if md.Magnitude > 0.5 and md.Unit:Dot(inward) > 0.6 then
 				pushTime += dt
+				st.pushTime = pushTime
 				if pushTime >= C.AutoAttachPushSeconds then
 					pushTime = 0
 					attachTrunk(angle, math.max(pos.Y, feetOff + 0.5))

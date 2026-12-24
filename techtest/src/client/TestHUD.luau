@@ -216,7 +216,7 @@ function TestHUD.init()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- 상단 정보
-	local info = label(gui, UDim2.new(0.7, 0, 0, 24), UDim2.new(0.15, 0, 0, 4), "")
+	local info = label(gui, UDim2.new(0.7, 0, 0, 44), UDim2.new(0.15, 0, 0, 4), "")
 	info.TextXAlignment = Enum.TextXAlignment.Center
 	local hint = label(gui, UDim2.new(0.7, 0, 0, 26), UDim2.new(0.15, 0, 0, 30), "")
 	hint.TextColor3 = Color3.fromRGB(255, 250, 200)
@@ -364,6 +364,9 @@ function TestHUD.init()
 			player:GetAttribute("SpeedFlags") or 0,
 			if player:GetAttribute("Tutorial") then " · 튜토리얼" else ""
 		)
+		-- 등반 진단 (문제 찾기용): 기둥까지 거리, 밀기 시간, 입력 경로, 상하 입력
+		info.Text ..= ("\n[진단] 기둥거리 %.1f · 밀기 %.2f · 입력 %s · 상하 %.2f"):format(
+			st.trunkGap or -1, st.pushTime or 0, st.inputSrc or "?", st.vertical or 0)
 
 		local carrying = player:GetAttribute("Carrying") == true
 		local climbing = st.mode == "trunk" or st.mode == "vine"
